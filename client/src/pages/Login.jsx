@@ -1,0 +1,36 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import api, { errMsg } from "../api.js";
+import { useAuth } from "../context/AuthContext.jsx";
+
+export default function Login() {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      const { data } = await api.post("/auth/login", form);
+      login(data);
+      navigate(data.user.role === "admin" ? "/admin" : "/book");
+    } catch (err) {
+      setError(errMsg(err));
+    }
+  };
+
+  return (
+    <form className="card form narrow" onSubmit={submit}>
+      <h2>Login</h2>
+      {error && <p className="error">{error}</p>}
+      <input name="email" type="email" placeholder="Email" value={form.email} onChange={change} required />
+      <input name="password" type="password" placeholder="Password" value={form.password} onChange={change} required />
+      <button className="btn">Login</button>
+      <p>New here? <Link to="/register">Register</Link></p>
+    </form>
+  );
+}
